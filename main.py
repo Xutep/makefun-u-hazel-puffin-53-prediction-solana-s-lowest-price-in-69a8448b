@@ -42,7 +42,13 @@ REASON = (
 def predicted_low_usd() -> float:
     """One exact predicted 24h low, two decimals, below the 24h low."""
     raw = LOW_24H_USD * (1.0 - DOWNSIDE_PAST_LOW)
-    return round(raw, 2)
+    low = round(raw, 2)
+    # Plausibility guard: the call must sit below the 24h low but never
+    # more than 5% under it -- a wilder number would not be a tradable call.
+    floor = round(LOW_24H_USD * 0.95, 2)
+    if not (floor <= low < LOW_24H_USD):
+        low = round(LOW_24H_USD * 0.99, 2)
+    return low
 
 
 def entry_line() -> str:
